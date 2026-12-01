@@ -576,6 +576,8 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!select) return;
         const price = configurator.querySelector('[data-variant-price]');
         const compare = configurator.querySelector('[data-variant-compare]');
+        const discountBadge = configurator.querySelector('[data-variant-discount-badge]');
+        const discountValue = discountBadge?.querySelector('[data-variant-discount]');
         const stock = configurator.querySelector('[data-variant-stock]');
         const submit = configurator.querySelector('button[type="submit"]');
         const gallery = configurator.querySelector('[data-gallery-main]');
@@ -583,9 +585,22 @@ document.addEventListener('DOMContentLoaded', () => {
         const sizeButtons = [...configurator.querySelectorAll('[data-size]')];
         const format = (value) => groupMoneyDigits(normalizeMoneyDigits(value || 0).replace(/\D/g, ''));
         const sync = (option) => {
-            if (!option || !option.value) { if (submit) submit.disabled = true; return; }
+            if (!option || !option.value) {
+                if (submit) submit.disabled = true;
+                discountBadge?.classList.add('hidden');
+                return;
+            }
+            const variantPrice = Number(option.dataset.price || 0);
+            const comparePrice = Number(option.dataset.compare || 0);
+            const discountPercentage = comparePrice > variantPrice && comparePrice > 0
+                ? Math.max(0, Math.round(((comparePrice - variantPrice) / comparePrice) * 100))
+                : 0;
             price.textContent = `${format(option.dataset.price)} تومان`;
-            compare.textContent = Number(option.dataset.compare || 0) > Number(option.dataset.price || 0) ? `${format(option.dataset.compare)} تومان` : '';
+            compare.textContent = comparePrice > variantPrice ? `${format(option.dataset.compare)} تومان` : '';
+            if (discountBadge && discountValue) {
+                discountValue.textContent = String(discountPercentage);
+                discountBadge.classList.toggle('hidden', discountPercentage <= 0);
+            }
             const quantity = Number(option.dataset.stock || 0);
             stock.textContent = quantity > 0 ? `موجودی: ${format(quantity)} عدد` : 'این ترکیب ناموجود است';
             if (submit) submit.disabled = quantity < 1;

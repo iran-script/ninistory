@@ -4,9 +4,7 @@
     $available = $activeVariants->sum(fn ($variant) => $variant->available_quantity);
     $price = $activeVariants->min('price_toman');
     $compareAt = $activeVariants->where('compare_at_price_toman', '>', $price ?? 0)->max('compare_at_price_toman');
-    $discountPercentage = $compareAt && $price && $compareAt > $price
-        ? (int) round((($compareAt - $price) / $compareAt) * 100)
-        : 0;
+    $discountPercentage = \App\Support\ProductPricing::discountPercentage($price, $compareAt);
     $colors = $activeVariants->unique('color_name')->take(5);
 @endphp
 <article class="product-card">

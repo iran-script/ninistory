@@ -5,6 +5,9 @@
     $validImages = $product->images->filter(fn ($image) => \Illuminate\Support\Facades\Storage::disk('public')->exists($image->path));
     $primaryImage = $validImages->firstWhere('is_cover', true) ?: $validImages->first();
     $availableVariants = $product->variants->where('is_active', true)->whereNull('archived_at')->values();
+    $initialVariant = $availableVariants->first(fn ($variant) => $variant->available_quantity > 0) ?: $availableVariants->first();
+    $initialDiscountPercentage = \App\Support\ProductPricing::discountPercentage($initialVariant?->price_toman, $initialVariant?->compare_at_price_toman);
+    $hasDiscount = $availableVariants->contains(fn ($variant) => \App\Support\ProductPricing::discountPercentage($variant->price_toman, $variant->compare_at_price_toman) > 0);
     $colors = $availableVariants->unique('color_name')->values();
     $sizes = $availableVariants->unique('size')->values();
     $variantGallery = fn ($variant) => ($validImages->where('product_variant_id', $variant->id)->isNotEmpty() ? $validImages->where('product_variant_id', $variant->id) : ($validImages->where('color_name', $variant->color_name)->whereNull('product_variant_id')->isNotEmpty() ? $validImages->where('color_name', $variant->color_name)->whereNull('product_variant_id') : $validImages->whereNull('color_name')->whereNull('product_variant_id')))->sortByDesc(fn ($image) => (int) $image->is_cover)->map(fn ($image) => \Illuminate\Support\Facades\Storage::disk('public')->url($image->path))->values();
@@ -40,7 +43,14 @@
             </div>
         @endif
     </div>
-    <div class="md:py-4"><nav class="mb-5 text-sm text-[var(--color-muted)]"><a href="{{ route('home') }}">خانه</a> / <a href="{{ route('products.index') }}">محصولات</a> / {{ $product->category?->name }}</nav><h1 class="text-2xl font-extrabold text-[var(--color-wine)] md:text-4xl">{{ $product->name }}</h1><p class="mt-3 leading-8 text-[#6e6263]">{{ $product->description ?: $product->short_description }}</p>
+    <div class="md:py-4"><nav class="mb-5 text-sm text-[var(--color-muted)]"><a href="{{ route('home') }}">خانه</a> / <a href="{{ route('products.index') }}">محصولات</a> / {{ $product->category?->name }}</nav>@if($product->is_featured || $hasDiscount)<div class="product-detail__status" data-product-status>
+            @if($product->is_featured)
+                <span class="product-detail__badge product-detail__badge--featured" data-featured-badge><x-icon name="sparkle" size="12" /> محصول منتخب</span>
+            @endif
+            @if($hasDiscount)
+                <span class="product-detail__badge product-detail__badge--discount {{ $initialDiscountPercentage > 0 ? '' : 'hidden' }}" data-variant-discount-badge><bdi dir="ltr" data-variant-discount>{{ $initialDiscountPercentage }}</bdi>٪ تخفیف</span>
+            @endif
+        </div>@endif<h1 class="text-2xl font-extrabold text-[var(--color-wine)] md:text-4xl">{{ $product->name }}</h1><p class="mt-3 leading-8 text-[#6e6263]">{{ $product->description ?: $product->short_description }}</p>
         @if($product->size_chart)<section class="mt-5 rounded-2xl bg-white p-4" aria-labelledby="size-guide-title"><h2 id="size-guide-title" class="font-bold">راهنمای اندازه</h2><div class="mt-3 overflow-x-auto"><table class="w-full min-w-[360px] text-right text-sm"><tbody>@foreach($product->size_chart as $row)<tr>@foreach((array) $row as $value)<td class="border-b p-2">{{ $value }}</td>@endforeach</tr>@endforeach</tbody></table></div><p class="mt-2 text-xs text-slate-500">اندازه‌ها باید بر اساس اندازه‌گیری واقعی محصول تأیید شوند و ممکن است اندکی تفاوت داشته باشند.</p></section>@endif
         <div class="mt-5 flex items-end gap-3"><p class="text-2xl font-extrabold text-[var(--color-action)]" data-variant-price>—</p><del class="text-sm text-[var(--color-muted)]" data-variant-compare></del></div>
         <form action="{{ route('cart.add') }}" method="post" class="mt-6 space-y-5" data-cart-add-form>@csrf

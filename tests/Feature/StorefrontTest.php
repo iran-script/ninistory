@@ -75,6 +75,63 @@ class StorefrontTest extends TestCase
         $this->assertStringNotContainsString('product-card__badge">منتخب', $html);
     }
 
+    public function test_product_detail_status_badges_follow_featured_and_real_discounts(): void
+    {
+        $cases = [
+            ['slug' => 'detail-normal', 'featured' => false, 'price' => 1000, 'compare' => null, 'featuredBadge' => false, 'discountBadge' => false],
+            ['slug' => 'detail-featured', 'featured' => true, 'price' => 1000, 'compare' => null, 'featuredBadge' => true, 'discountBadge' => false],
+            ['slug' => 'detail-discount', 'featured' => false, 'price' => 800, 'compare' => 1000, 'featuredBadge' => false, 'discountBadge' => true],
+            ['slug' => 'detail-featured-discount', 'featured' => true, 'price' => 800, 'compare' => 1000, 'featuredBadge' => true, 'discountBadge' => true],
+            ['slug' => 'detail-no-reduction', 'featured' => false, 'price' => 1000, 'compare' => 1000, 'featuredBadge' => false, 'discountBadge' => false],
+            ['slug' => 'detail-zero-percent', 'featured' => false, 'price' => 1000, 'compare' => 1001, 'featuredBadge' => false, 'discountBadge' => false],
+        ];
+
+        foreach ($cases as $case) {
+            $product = Product::create([
+                'name' => $case['slug'],
+                'slug' => $case['slug'],
+                'is_active' => true,
+                'is_featured' => $case['featured'],
+            ]);
+            $product->variants()->create([
+                'sku' => strtoupper($case['slug']),
+                'size' => '3Y',
+                'color_name' => 'Pink',
+                'price_toman' => $case['price'],
+                'compare_at_price_toman' => $case['compare'],
+                'stock_quantity' => 2,
+                'is_active' => true,
+            ]);
+
+            $html = $this->get(route('products.show', $product))->assertOk()->getContent();
+
+            $this->assertSame($case['featuredBadge'], str_contains($html, 'data-featured-badge'));
+            $this->assertSame($case['discountBadge'], str_contains($html, 'data-variant-discount-badge'));
+            if ($case['discountBadge']) {
+                $this->assertStringContainsString('data-variant-discount>20</bdi>', $html);
+            }
+        }
+    }
+
+    public function test_product_detail_exposes_variant_prices_for_dynamic_discount_updates(): void
+    {
+        $product = Product::create(['name' => 'Variant detail', 'slug' => 'variant-detail', 'is_active' => true, 'is_featured' => true]);
+        $discountedVariant = $product->variants()->create([
+            'sku' => 'VARIANT-DETAIL-1', 'size' => '3Y', 'color_name' => 'Pink', 'price_toman' => 800,
+            'compare_at_price_toman' => 1000, 'stock_quantity' => 2, 'is_active' => true,
+        ]);
+        $regularVariant = $product->variants()->create([
+            'sku' => 'VARIANT-DETAIL-2', 'size' => '4Y', 'color_name' => 'Blue', 'price_toman' => 1000,
+            'compare_at_price_toman' => null, 'stock_quantity' => 2, 'is_active' => true,
+        ]);
+
+        $html = $this->get(route('products.show', $product))->assertOk()->getContent();
+
+        $this->assertStringContainsString('data-variant-discount-badge', $html);
+        $this->assertStringContainsString('value="'.$discountedVariant->id.'" data-color="Pink" data-size="3Y" data-price="800" data-compare="1000"', $html);
+        $this->assertStringContainsString('value="'.$regularVariant->id.'" data-color="Blue" data-size="4Y" data-price="1000" data-compare=""', $html);
+    }
+
     public function test_cart_rejects_quantity_above_stock_and_accepts_valid_variant(): void
     {
         $this->seed();

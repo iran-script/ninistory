@@ -259,6 +259,11 @@ body { background: var(--kidoki-cream); color: var(--kidoki-ink); }
 .product-detail { color: var(--kidoki-ink); }
 .product-detail > div:last-child { padding-top: 8px; }
 .product-detail h1 { color: var(--kidoki-wine); letter-spacing: -.03em; }
+.product-detail__status { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px; }
+.product-detail__badge { display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--kidoki-line); border-radius: 8px; padding: 3px 8px; font-size: 11px; font-weight: 700; line-height: 1.4; white-space: nowrap; }
+.product-detail__badge--featured { background: var(--color-cream); color: var(--kidoki-wine); }
+.product-detail__badge--featured .kidoki-icon { color: var(--kidoki-rose); }
+.product-detail__badge--discount { border-color: var(--color-action); background: var(--color-action); color: var(--color-white); }
 .product-detail .product-choice { border-top: 1px solid var(--kidoki-line); padding-top: 16px; }
 .product-detail .product-choice + .product-choice { margin-top: 16px; }
 .product-detail .product-choice > span { color: var(--kidoki-wine); }
