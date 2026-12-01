@@ -4,17 +4,28 @@
     $available = $activeVariants->sum(fn ($variant) => $variant->available_quantity);
     $price = $activeVariants->min('price_toman');
     $compareAt = $activeVariants->where('compare_at_price_toman', '>', $price ?? 0)->max('compare_at_price_toman');
+    $discountPercentage = $compareAt && $price && $compareAt > $price
+        ? (int) round((($compareAt - $price) / $compareAt) * 100)
+        : 0;
     $colors = $activeVariants->unique('color_name')->take(5);
 @endphp
 <article class="product-card">
     <a href="{{ route('products.show', $product) }}" class="product-card__link">
         <div class="product-card__image">
             <x-product-media :product="$product" />
-            @if($product->is_featured)<span class="product-card__badge">منتخب کیدوکی</span>@endif
-            @if($compareAt && $price && $compareAt > $price)<span class="product-card__badge product-card__badge--offer">تخفیف</span>@endif
+            @if($discountPercentage > 0)
+                <span class="product-card__badge product-card__badge--offer"><bdi dir="ltr">{{ $discountPercentage }}٪</bdi> تخفیف</span>
+            @elseif($compareAt && $price && $compareAt > $price)
+                <span class="product-card__badge product-card__badge--offer">تخفیف</span>
+            @endif
             @if($available < 1)<span class="product-card__stock-badge">ناموجود</span>@endif
         </div>
         <div class="product-card__details">
+            <div class="product-card__meta">
+                @if($product->is_featured)
+                    <span class="product-card__featured-badge"><x-icon name="sparkle" size="12" /> منتخب</span>
+                @endif
+            </div>
             <h3>{{ $product->name }}</h3>
             @if($price)
                 <p>@toman($price)</p>

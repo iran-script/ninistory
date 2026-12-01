@@ -224,6 +224,8 @@ body { background: var(--kidoki-cream); color: var(--kidoki-ink); }
 .product-card__image { aspect-ratio: 3 / 4; background: #fbf3ef; }
 .product-card__image > img, .product-media > img { padding: 13px; }
 .product-card__details { padding: 12px 15px 16px; }
+.storefront-shell .product-card__meta { min-height: 24px; margin-bottom: 3px; }
+.storefront-shell .product-card__featured-badge { border-color: var(--kidoki-line); background: var(--color-cream); color: var(--kidoki-wine); }
 .product-card__details h3 { min-height: 44px; color: #46373d; font-size: 14px; }
 .product-card__details p { color: var(--kidoki-wine); }
 .product-card__colors { margin-top: 9px; }

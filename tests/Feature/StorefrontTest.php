@@ -37,6 +37,43 @@ class StorefrontTest extends TestCase
         $this->assertStringNotContainsString('rel="noopener noreferrer"', $html);
     }
 
+    public function test_product_cards_keep_featured_and_discount_badges_separate(): void
+    {
+        $products = [
+            ['name' => 'Normal card', 'slug' => 'normal-card', 'is_featured' => false, 'price' => 1000, 'compare' => null],
+            ['name' => 'Featured card', 'slug' => 'featured-card', 'is_featured' => true, 'price' => 1000, 'compare' => null],
+            ['name' => 'Discount card', 'slug' => 'discount-card', 'is_featured' => false, 'price' => 800, 'compare' => 1000],
+            ['name' => 'Featured discount card', 'slug' => 'featured-discount-card', 'is_featured' => true, 'price' => 800, 'compare' => 1000],
+        ];
+
+        foreach ($products as $productData) {
+            $product = Product::create([
+                'name' => $productData['name'],
+                'slug' => $productData['slug'],
+                'is_active' => true,
+                'is_featured' => $productData['is_featured'],
+            ]);
+
+            $product->variants()->create([
+                'sku' => strtoupper($productData['slug']),
+                'size' => '3Y',
+                'color_name' => 'Pink',
+                'price_toman' => $productData['price'],
+                'compare_at_price_toman' => $productData['compare'],
+                'stock_quantity' => 2,
+                'is_active' => true,
+            ]);
+        }
+
+        $html = $this->get(route('products.index'))->assertOk()->getContent();
+
+        $this->assertSame(2, substr_count($html, 'product-card__featured-badge'));
+        $this->assertSame(2, substr_count($html, 'product-card__badge product-card__badge--offer'));
+        $this->assertStringContainsString('20٪</bdi> تخفیف', $html);
+        $this->assertStringNotContainsString('>0٪</bdi>', $html);
+        $this->assertStringNotContainsString('product-card__badge">منتخب', $html);
+    }
+
     public function test_cart_rejects_quantity_above_stock_and_accepts_valid_variant(): void
     {
         $this->seed();
