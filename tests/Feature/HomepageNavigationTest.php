@@ -67,7 +67,7 @@ class HomepageNavigationTest extends TestCase
 
         $response = $this->get(route('home'));
 
-        $response->assertOk()->assertSee('data-home-category-card', false)->assertSee($first->slug)->assertSee($child->slug)->assertSee('data-mobile-menu', false)->assertSee('data-mega-menu', false)->assertSee('data-desktop-navigation', false)->assertSee('data-mobile-navigation', false);
+        $response->assertOk()->assertSee('data-home-category-card', false)->assertSee($first->slug)->assertSee($child->slug)->assertSee('data-mobile-menu', false)->assertSee('data-mega-menu', false)->assertSee('data-desktop-navigation', false)->assertSee('data-mobile-navigation', false)->assertSee('mega-menu__roots', false)->assertSee('mega-menu__children', false)->assertDontSee('mega-menu__feature', false);
         $this->assertSame(1, substr_count($response->getContent(), 'data-home-category-card'));
         $this->assertStringContainsString('dir="rtl"', $response->getContent());
     }

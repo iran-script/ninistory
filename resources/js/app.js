@@ -394,10 +394,19 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!mobile) {
             const rootsPanel = container.querySelector('.mega-menu__roots');
             const childrenPanel = container.querySelector('.mega-menu__children');
-            const featurePanel = container.querySelector('.mega-menu__feature');
-            roots.forEach((node, index) => { const button=document.createElement('button'); button.type='button'; button.className='mega-menu__root'; button.setAttribute('aria-selected', index===0?'true':'false'); const image=nodeImage(node,'mega-menu__root-thumb'); if(image) button.append(image); const text=document.createElement('span'); text.textContent=node.name; button.append(text); const icon=document.createElement('span'); icon.className='mega-menu__root-chevron'; icon.innerHTML=navigationIcon('chevron'); button.append(icon); button.addEventListener('click',(event)=>{ event.stopPropagation(); path=[node]; rootsPanel.querySelectorAll('button').forEach((item)=>item.setAttribute('aria-selected','false')); button.setAttribute('aria-selected','true'); renderDesktop(); }); rootsPanel.append(button); });
-            const renderFeature = () => { const node=path[path.length-1] || roots[0]; featurePanel.replaceChildren(); if(!node) return; const image=nodeImage(node,'mega-menu__feature-image'); if(image) featurePanel.append(image); else { const fallback=document.createElement('div'); fallback.className='mega-menu__feature-fallback'; fallback.innerHTML=navigationIcon('sparkle'); featurePanel.append(fallback); } const title=document.createElement('h3'); title.textContent=node.name; const desc=document.createElement('p'); desc.textContent=node.description || 'انتخاب‌های لطیف و دوست‌داشتنی برای کوچولوها'; featurePanel.append(title,desc,createLink(node,'mega-menu__feature-link')); };
-            const renderDesktop = () => { if (!path.length && roots[0]) path=[roots[0]]; render(childrenPanel); renderFeature(); };
+            const renderDesktop = () => { if (!path.length && roots[0]) path=[roots[0]]; render(childrenPanel); };
+            roots.forEach((node, index) => {
+                const link = createLink(node, 'mega-menu__root');
+                link.setAttribute('aria-selected', index === 0 ? 'true' : 'false');
+                link.addEventListener('mouseenter', () => selectRoot(node, link));
+                link.addEventListener('focus', () => selectRoot(node, link));
+                rootsPanel.append(link);
+            });
+            const selectRoot = (node, link) => {
+                path = [node];
+                rootsPanel.querySelectorAll('.mega-menu__root').forEach((item) => item.setAttribute('aria-selected', String(item === link)));
+                renderDesktop();
+            };
             rootsPanel.closest('[data-desktop-navigation]').render = renderDesktop;
             renderDesktop();
         } else { renderCurrent(); }

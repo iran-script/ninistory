@@ -59,7 +59,6 @@
                     <div class="mega-menu__shell" data-desktop-navigation data-navigation-tree='@json($navigationCategories)'>
                         <aside class="mega-menu__roots" aria-label="دسته‌های اصلی"></aside>
                         <section class="mega-menu__children" aria-live="polite" aria-label="زیر دسته‌ها"></section>
-                        <aside class="mega-menu__feature" aria-label="نمایش دسته"></aside>
                     </div>
                 </div>
             </div>
