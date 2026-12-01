@@ -69,6 +69,7 @@ body { background: var(--kidoki-cream); color: var(--kidoki-ink); }
 .mega-menu__roots { grid-column: 2; grid-row: 1; border-inline-start: 1px solid var(--kidoki-line); background: #fff8f5; }
 .mega-menu__children { grid-column: 1; grid-row: 1; overflow-y: auto; background: #fffdfc; }
 .mega-menu__root { position: relative; display: flex; min-height: 42px; width: 100%; align-items: center; justify-content: space-between; gap: 9px; border: 1px solid transparent; border-radius: 10px; background: transparent; padding: 7px 9px; color: var(--kidoki-ink); cursor: pointer; font: inherit; font-weight: 800; text-align: right; text-decoration: none; transition: border-color .2s ease, background .2s ease, color .2s ease; }
+.mega-menu__roots > .mega-menu__root { display: flex; }
 .mega-menu__root::after { color: var(--kidoki-rose); content: '‹'; font-size: 19px; line-height: 1; }
 .mega-menu__root:hover, .mega-menu__root:focus-visible, .mega-menu__root[aria-selected="true"] { border-color: rgb(229 138 168 / 35%); background: #ffe8ed; color: var(--kidoki-wine); outline: none; }
 .mega-menu__root[aria-selected="true"]::before { position: absolute; inset-inline-end: -19px; width: 3px; height: 24px; border-radius: 99px; background: var(--kidoki-rose); content: ''; }
