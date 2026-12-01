@@ -64,8 +64,8 @@ body { background: var(--kidoki-cream); color: var(--kidoki-ink); }
 
 /* Desktop-only premium category navigation. The mobile drawer uses separate selectors below. */
 .mega-menu { inset-inline: 16px; top: calc(100% - 1px); width: min(1080px, calc(100vw - 48px)); margin-inline: auto; display: block; overflow: hidden; max-height: min(62vh, 455px); padding: 0; border: 1px solid rgb(234 219 214 / 90%); border-top: 3px solid var(--kidoki-rose); border-radius: 0 0 22px 22px; background: #fffdfc; box-shadow: 0 18px 42px rgb(74 42 51 / 12%); }
-.mega-menu__shell { display: grid; grid-template-columns: minmax(0, 65%) minmax(190px, 35%); min-height: 250px; direction: ltr; }
-.mega-menu__roots, .mega-menu__children { min-width: 0; padding: 18px; direction: rtl; }
+.mega-menu__shell { display: grid; grid-template-columns: minmax(0, 65%) minmax(190px, 35%); min-height: 250px; max-height: min(62vh, 455px); direction: ltr; }
+.mega-menu__roots, .mega-menu__children { min-width: 0; min-height: 0; padding: 18px; direction: rtl; }
 .mega-menu__roots { grid-column: 2; grid-row: 1; border-inline-start: 1px solid var(--kidoki-line); background: #fff8f5; }
 .mega-menu__children { grid-column: 1; grid-row: 1; overflow-y: auto; background: #fffdfc; }
 .mega-menu__root { position: relative; display: flex; min-height: 42px; width: 100%; align-items: center; justify-content: space-between; gap: 9px; border: 1px solid transparent; border-radius: 10px; background: transparent; padding: 7px 9px; color: var(--kidoki-ink); cursor: pointer; font: inherit; font-weight: 800; text-align: right; text-decoration: none; transition: border-color .2s ease, background .2s ease, color .2s ease; }
