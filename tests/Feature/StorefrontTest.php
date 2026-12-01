@@ -69,6 +69,7 @@ class StorefrontTest extends TestCase
 
         $this->assertSame(2, substr_count($html, 'product-card__featured-badge'));
         $this->assertSame(2, substr_count($html, 'product-card__badge product-card__badge--offer'));
+        $this->assertStringContainsString('product-card__title-row', $html);
         $this->assertStringContainsString('20٪</bdi> تخفیف', $html);
         $this->assertStringNotContainsString('>0٪</bdi>', $html);
         $this->assertStringNotContainsString('product-card__badge">منتخب', $html);

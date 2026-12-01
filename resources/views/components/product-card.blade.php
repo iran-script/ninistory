@@ -21,18 +21,18 @@
             @if($available < 1)<span class="product-card__stock-badge">ناموجود</span>@endif
         </div>
         <div class="product-card__details">
-            <div class="product-card__meta">
+            <div class="product-card__title-row">
+                <h3>{{ $product->name }}</h3>
                 @if($product->is_featured)
                     <span class="product-card__featured-badge"><x-icon name="sparkle" size="12" /> منتخب</span>
                 @endif
             </div>
-            <h3>{{ $product->name }}</h3>
             @if($price)
                 <p>@toman($price)</p>
             @else
                 <p class="product-card__contact">برای قیمت تماس بگیرید</p>
             @endif
-            @if($colors->isNotEmpty())<span class="product-card__colors" aria-label="رنگ‌های موجود">@foreach($colors as $color)<i style="background-color: {{ $color->color_hex ?: '#e7c4c8' }}" title="{{ $color->color_name }}"></i>@endforeach</span>@endif
+            <div class="product-card__colors" @if($colors->isNotEmpty()) aria-label="رنگ‌های موجود" @endif>@foreach($colors as $color)<i style="background-color: {{ $color->color_hex ?: '#e7c4c8' }}" title="{{ $color->color_name }}"></i>@endforeach</div>
         </div>
     </a>
 </article>
